@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marlowe Analytics | System Nerve Center</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-base: #020408;
+            --bg-surface: rgba(15, 19, 26, 0.7);
+            --bg-panel: rgba(10, 14, 20, 0.85);
+            --border-light: rgba(42, 50, 65, 0.8);
+            --text-primary: #F8FAFC;
+            --text-secondary: #94A3B8;
+            --accent-blue: #3B82F6;
+            --accent-glow: rgba(59, 130, 246, 0.3);
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+            --font-main: 'Inter', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background-color: var(--bg-base);
+            background-image: 
+                radial-gradient(circle at 50% 0%, rgba(59, 130, 246, 0.1) 0%, transparent 40%),
+                linear-gradient(rgba(42, 50, 65, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(42, 50, 65, 0.1) 1px, transparent 1px);
+            background-size: 100% 100%, 40px 40px, 40px 40px;
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            height: 100vh;
+            box-sizing: border-box;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* Top Header Navigation */
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 25px; background: var(--bg-surface); border: 1px solid var(--border-light);
+            border-radius: 8px; backdrop-filter: blur(10px); margin-bottom: 20px;
+        }
+        
+        .logo-area { display: flex; align-items: center; gap: 15px; }
+        .logo-mark { width: 32px; height: 32px; position: relative; display: flex; align-items: center; justify-content: center; }
+        .logo-mark::before { content:''; position: absolute; width: 100%; height: 100%; border: 1.5px solid var(--border-light); transform: rotate(45deg); border-radius: 3px; }
+        .logo-mark::after { content:''; position: absolute; width: 45%; height: 45%; background: var(--accent-blue); transform: rotate(45deg); box-shadow: 0 0 15px var(--accent-blue); }
+        
+        .header-title { display: flex; flex-direction: column; }
+        .header-title strong { font-size: 1.1rem; letter-spacing: 0.15em; text-transform: uppercase; }
+        .header-title span { font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary); letter-spacing: 0.2em; text-transform: uppercase; }
+
+        .sys-status { display: flex; align-items: center; gap: 20px; font-family: var(--font-mono); font-size: 0.85rem; }
+        .status-badge { display: flex; align-items: center; gap: 8px; padding: 6px 12px; background: rgba(16, 185, 129, 0.1); border: 1px solid var(--success); border-radius: 4px; color: var(--success); }
+        .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); box-shadow: 0 0 8px var(--success); animation: pulse 2s infinite; }
+
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+
+        /* Main Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            grid-template-rows: auto 1fr;
+            gap: 20px;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .panel {
+            background: var(--bg-panel); border: 1px solid var(--border-light);
+            border-radius: 8px; padding: 25px; display: flex; flex-direction: column;
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel-header { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 20px; font-weight: 600; display: flex; justify-content: space-between;}
+
+        /* INTERACTIVE ARCHITECTURE DIAGRAM */
+        .arch-panel { grid-column: 1 / 2; grid-row: 1 / 2; display: flex; flex-direction: column; justify-content: center;}
+        .arch-diagram { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 20px 0; }
+        
+        .arch-node {
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            background: rgba(255,255,255,0.02); border: 1px solid var(--border-light);
+            padding: 20px 15px; border-radius: 8px; width: 140px; text-align: center;
+            cursor: pointer; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+            position: relative; z-index: 2;
+        }
+        .arch-node:hover { transform: translateY(-5px); border-color: rgba(59, 130, 246, 0.5); background: rgba(59, 130, 246, 0.05); }
+        .arch-node.active { border-color: var(--accent-blue); background: rgba(59, 130, 246, 0.1); box-shadow: 0 10px 30px rgba(59, 130, 246, 0.2); transform: translateY(-5px) scale(1.05); }
+        
+        .arch-icon { font-size: 2rem; color: var(--text-secondary); transition: color 0.3s; }
+        .arch-node.active .arch-icon { color: var(--accent-blue); text-shadow: 0 0 15px var(--accent-blue); }
+        .arch-label { font-size: 0.8rem; font-weight: 600; line-height: 1.4; }
+        .arch-sub { font-size: 0.65rem; color: var(--text-secondary); font-family: var(--font-mono); }
+
+        .arch-edge {
+            flex: 1; height: 2px; background: rgba(42, 50, 65, 0.5); position: relative; z-index: 1; margin: 0 -10px;
+        }
+        .edge-flow {
+            position: absolute; top: -1px; left: 0; width: 100%; height: 4px;
+            background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+            background-size: 200% 100%; animation: flowData 1.5s linear infinite; opacity: 0.5;
+        }
+        @keyframes flowData { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+
+        /* Telemetry Panel (Right Side) */
+        .telemetry-panel { grid-column: 2 / 3; grid-row: 1 / 3; display: flex; flex-direction: column; overflow-y: auto;}
+        
+        .detail-view { flex: 1; display: flex; flex-direction: column; opacity: 1; transition: opacity 0.3s; margin-bottom: 20px;}
+        
+        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .kpi-box { background: var(--bg-base); border: 1px solid var(--border-light); padding: 15px; border-radius: 6px; }
+        .kpi-lbl { font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+        .kpi-val { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
+        
+        .spec-list { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 12px;}
+        .spec-item { display: flex; align-items: flex-start; gap: 12px; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); }
+        .spec-item i { color: var(--accent-blue); margin-top: 3px; font-size: 0.8rem;}
+
+        /* Gauntlet Controls */
+        .gauntlet-section { border-top: 1px solid var(--border-light); padding-top: 20px; margin-top: auto;}
+        .gauntlet-status { padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 0.85rem; margin-bottom: 15px; transition: all 0.3s; color: #fff; background: var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
+        .gauntlet-status.failed { background: var(--danger) !important; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important; }
+        
+        .slider-group { margin-bottom: 15px; }
+        .slider-header { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 8px; text-transform: uppercase;}
+        .val-badge { font-family: var(--font-mono); color: var(--text-primary); font-weight: bold; }
+        .control-slider { width: 100%; -webkit-appearance: none; background: var(--border-light); height: 4px; border-radius: 2px; outline: none; margin: 5px 0; }
+        .control-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-blue); cursor: pointer; box-shadow: 0 0 8px var(--accent-blue);}
+
+        /* Bottom Terminal Logs */
+        .terminal-panel { grid-column: 1 / 2; grid-row: 2 / 3; display: flex; flex-direction: column; }
+        
+        .terminal-window {
+            background: #020305; border: 1px solid var(--border-light); border-radius: 6px;
+            flex: 1; padding: 15px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6;
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+        }
+
+        .log-entry { margin-bottom: 4px; display: flex; gap: 15px;}
+        .log-time { color: #475569; min-width: 105px; }
+        .log-level-info { color: var(--accent-blue-light); min-width: 45px;}
+        .log-level-exec { color: var(--success); min-width: 45px;}
+        .log-level-warn { color: var(--warning); min-width: 45px;}
+        .log-level-crit { color: var(--danger); min-width: 45px;}
+        .log-msg { color: var(--text-primary); }
+
+        .text-glow { text-shadow: 0 0 10px rgba(255,255,255,0.3); }
+        .number-flicker { display: inline-block; min-width: 60px;}
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <div class="logo-mark"></div>
+            <div class="header-title">
+                <strong>Marlowe Analytics</strong>
+                <span>System Nerve Center</span>
+            </div>
+        </div>
+        <div class="sys-status">
+            <span>UPTIME: 99.999%</span>
+            <span>AWS_TOKYO: <span style="color:var(--success)">ONLINE</span></span>
+            <div class="status-badge">
+                <div class="status-dot"></div>
+                SYSTEM ACTIVE
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+        
+        <div class="panel arch-panel">
+            <div class="panel-header">Architecture Flow Map</div>
+            <div class="arch-diagram">
+                
+                <div class="arch-node active" onclick="selectNode('data', this)">
+                    <i class="fa-solid fa-satellite-dish arch-icon"></i>
+                    <div class="arch-label">Data Ingestion</div>
+                    <div class="arch-sub">Oracles & L1s</div>
+                </div>
+
+                <div class="arch-edge"><div class="edge-flow"></div></div>
+
+                <div class="arch-node" onclick="selectNode('aws', this)">
+                    <i class="fa-brands fa-aws arch-icon"></i>
+                    <div class="arch-label">Compute Core</div>
+                    <div class="arch-sub">AWS Tokyo Bare Metal</div>
+                </div>
+
+                <div class="arch-edge"><div class="edge-flow"></div></div>
+
+                <div class="arch-node" onclick="selectNode('model', this)">
+                    <i class="fa-solid fa-brain arch-icon"></i>
+                    <div class="arch-label">Strategy Engine</div>
+                    <div class="arch-sub">Proprietary Python</div>
+                </div>
+
+                <div class="arch-edge"><div class="edge-flow"></div></div>
+
+                <div class="arch-node" onclick="selectNode('exec', this)">
+                    <i class="fa-solid fa-bolt arch-icon"></i>
+                    <div class="arch-label">Execution Node</div>
+                    <div class="arch-sub">HL Non-Validator</div>
+                </div>
+
+            </div>
+            <p style="text-align: center; color: var(--text-secondary); font-size: 0.85rem; margin-top: 10px;">
+                Select a structural node above to view proprietary telemetry and internal specifications.
+            </p>
+        </div>
+
+        <div class="panel telemetry-panel">
+            <div class="panel-header" id="detail-header" style="color: var(--accent-blue-light);">Node Telemetry: Data Ingestion</div>
+            
+            <div class="detail-view" id="detail-view">
+                </div>
+
+            <div class="gauntlet-section">
+                <div class="panel-header" style="border: none; margin-bottom: 10px;"><i class="fa-solid fa-shield-halved" style="margin-right: 5px;"></i> Non-Validator Gauntlet</div>
+                <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0; margin-bottom: 15px; line-height: 1.5;">
+                    Live simulation of pre-trade gating logic. Target routing latency strictly bounded to <strong>&lt;200ms</strong>.
+                </p>
+
+                <div class="gauntlet-status" id="g-result">
+                    <i class="fa-solid fa-check-circle"></i> VALIDATION PASSED (NODE ACTIVE)
+                </div>
+
+                <div class="slider-group">
+                    <div class="slider-header"><label>Node Execution Latency</label><span class="val-badge" id="g-lat-val">84 ms</span></div>
+                    <input type="range" class="control-slider" id="g-lat" min="1" max="400" value="84" oninput="updateGauntlet()">
+                </div>
+                <div class="slider-group">
+                    <div class="slider-header"><label>Internal Book Spread</label><span class="val-badge" id="g-spr-val">5 bps</span></div>
+                    <input type="range" class="control-slider" id="g-spr" min="-5" max="25" value="5" oninput="updateGauntlet()">
+                </div>
+                <div class="slider-group" style="margin-bottom:0;">
+                    <div class="slider-header"><label>Oracle Price Divergence</label><span class="val-badge" id="g-dev-val">0.1 %</span></div>
+                    <input type="range" class="control-slider" id="g-dev" min="0.0" max="5.0" step="0.1" value="0.1" oninput="updateGauntlet()">
+                </div>
+            </div>
+        </div>
+
+        <div class="panel terminal-panel">
+            <div class="panel-header">
+                <span><i class="fa-solid fa-terminal" style="margin-right: 8px;"></i> Live Event Stream</span>
+                <span style="color: var(--success); font-family: var(--font-mono); font-size: 0.75rem;"><i class="fa-solid fa-circle-play"></i> TAILING LOGS</span>
+            </div>
+            <div class="terminal-window" id="terminal">
+                </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Database of Node Specifications
+        const nodeData = {
+            'data': {
+                header: "01. Oracle & L1 Data Ingestion",
+                kpi1: { label: "Packet Latency", val: "1.4ms" },
+                kpi2: { label: "Ingest Rate", val: "4.2k/s" },
+                kpi3: { label: "Oracle Sync", val: "Optimistic" },
+                kpi4: { label: "Dropped Ticks", val: "0.00%" },
+                specs: [
+                    "Direct WebSocket hooks into Hyperliquid L1 orderbooks for sub-millisecond spread capture.",
+                    "Continuous sync with Polymarket subgraphs to read geopolitical and macroeconomic probability shifts.",
+                    "Redundant data pipelines utilizing primary and fallback RPC nodes to guarantee zero downtime."
+                ]
+            },
+            'aws': {
+                header: "02. AWS Bare Metal Cluster",
+                kpi1: { label: "Region", val: "ap-ne-1" },
+                kpi2: { label: "CPU Load", val: "18.4%", flicker: true },
+                kpi3: { label: "Network I/O", val: "100 Gbps" },
+                kpi4: { label: "Instance", val: "i3en.metal" },
+                specs: [
+                    "Top-of-the-line AWS Bare Metal servers (Tokyo) providing direct hardware access without virtualization overhead.",
+                    "Geographically optimized in 'ap-northeast-1' to minimize physical fiber latency to Asian-based exchange servers.",
+                    "AWS Nitro System integration enabling kernel-level networking bypass (DPDK) for extreme low-latency packet routing."
+                ]
+            },
+            'model': {
+                header: "03. Proprietary Strategy Engine",
+                kpi1: { label: "Alpha Compute", val: "2.1ms", flicker: true },
+                kpi2: { label: "Model State", val: "Converged" },
+                kpi3: { label: "Memory Block", val: "14.2 GB" },
+                kpi4: { label: "Core Lang", val: "Py 3.12 / Rs" },
+                specs: [
+                    "Core alpha generation, correlation matrices, and directional modeling executed in optimized, asynchronous Python.",
+                    "Performance-critical loops (tick processing, order formatting) handled via memory-safe Rust bindings.",
+                    "Algorithms constantly evaluate cross-venue funding rates to ensure baseline delta-neutral profitability."
+                ]
+            },
+            'exec': {
+                header: "04. Non-Validator Execution",
+                kpi1: { label: "API Calls", val: "142/m", flicker: true },
+                kpi2: { label: "Fill Ratio", val: "99.4%" },
+                kpi3: { label: "HL Node", val: "Non-Valid" },
+                kpi4: { label: "Target RTT", val: "<200ms" },
+                specs: [
+                    "We operate a dedicated Hyperliquid Non-Validator Node strictly for local transaction submission, avoiding public RPC queues.",
+                    "Automated quoting matrices deploy dynamic Bid/Ask spreads based on toxicity and flow parameters.",
+                    "Instant 'Kill-Switch' tripwires cut connectivity if latency breaches the absolute 200ms boundary limit."
+                ]
+            }
+        };
+
+        // Node Selection Logic
+        function selectNode(nodeId, element) {
+            // UI Selection
+            document.querySelectorAll('.arch-node').forEach(n => n.classList.remove('active'));
+            element.classList.add('active');
+
+            const data = nodeData[nodeId];
+            const view = document.getElementById('detail-view');
+            document.getElementById('detail-header').innerText = data.header;
+
+            // Fade out/in transition
+            view.style.opacity = 0;
+            
+            setTimeout(() => {
+                let specHTML = data.specs.map(spec => `<li class="spec-item"><i class="fa-solid fa-microchip"></i> <span>${spec}</span></li>`).join('');
+                
+                view.innerHTML = `
+                    <div class="kpi-grid">
+                        <div class="kpi-box">
+                            <div class="kpi-lbl">${data.kpi1.label}</div>
+                            <div class="kpi-val text-glow ${data.kpi1.flicker ? 'number-flicker' : ''}">${data.kpi1.val}</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-lbl">${data.kpi2.label}</div>
+                            <div class="kpi-val text-glow ${data.kpi2.flicker ? 'number-flicker' : ''}">${data.kpi2.val}</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-lbl">${data.kpi3.label}</div>
+                            <div class="kpi-val text-glow">${data.kpi3.val}</div>
+                        </div>
+                        <div class="kpi-box">
+                            <div class="kpi-lbl">${data.kpi4.label}</div>
+                            <div class="kpi-val text-glow">${data.kpi4.val}</div>
+                        </div>
+                    </div>
+                    <ul class="spec-list">${specHTML}</ul>
+                `;
+                view.style.opacity = 1;
+            }, 200);
+        }
+
+        // Initialize First Node
+        selectNode('data', document.querySelector('.arch-node.active'));
+
+        // Number Flickering Logic
+        setInterval(() => {
+            document.querySelectorAll('.number-flicker').forEach(el => {
+                let current = parseFloat(el.innerText);
+                if(!isNaN(current)) {
+                    let variance = (Math.random() * 0.4) - 0.2;
+                    let newVal = (current + variance).toFixed(1);
+                    el.innerText = newVal + (el.innerText.includes('%') ? '%' : (el.innerText.includes('ms') ? 'ms' : (el.innerText.includes('/m') ? '/m' : '')));
+                }
+            });
+        }, 800);
+
+        // Pre-Trade Execution Gauntlet Logic
+        function updateGauntlet() {
+            const lat = parseInt(document.getElementById('g-lat').value); 
+            const spr = parseInt(document.getElementById('g-spr').value); 
+            const dev = parseFloat(document.getElementById('g-dev').value);
+            
+            document.getElementById('g-lat-val').innerText = lat + " ms"; 
+            document.getElementById('g-spr-val').innerText = spr + " bps"; 
+            document.getElementById('g-dev-val').innerText = dev.toFixed(1) + " %";
+            
+            const res = document.getElementById('g-result');
+            
+            let failed = false;
+            let failReason = "";
+
+            // Target latency must be < 200ms
+            if (lat >= 200) { failed = true; failReason = "LATENCY BOUNDARY BREACH (>200ms)"; }
+            else if (spr <= 0) { failed = true; failReason = "SPREAD CROSSED (NEGATIVE)"; }
+            else if (dev > 2.0) { failed = true; failReason = "ORACLE DIVERGENCE EXCESS"; }
+
+            if (failed) { 
+                res.className = "gauntlet-status failed";
+                res.innerHTML = `<i class='fa-solid fa-ban' style='margin-right: 5px;'></i> EXECUTION HALTED: ${failReason}`; 
+            } else { 
+                res.className = "gauntlet-status";
+                res.innerHTML = `<i class='fa-solid fa-check-circle' style='margin-right: 5px;'></i> VALIDATION PASSED (NODE ACTIVE)`; 
+            }
+        }
+
+        // Terminal Logging Simulation
+        const terminal = document.getElementById('terminal');
+        const logMessages = [
+            { level: 'INFO', msg: 'WebSocket (L1): Midpoint update parsed [WTIOIL] -> 84.21' },
+            { level: 'INFO', msg: 'Oracle Sync: Polymarket Subgraph aligned block 1840212' },
+            { level: 'EXEC', msg: 'Strategy Engine (Py): Delta recognized. Adjusting quoting skew +2bps' },
+            { level: 'EXEC', msg: 'Non-Validator (Rs): Submitting limit maker order via local node [GOLD-USDC]' },
+            { level: 'INFO', msg: 'Exchange: Maker fill received. Spread captured (+0.045 USDC)' },
+            { level: 'WARN', msg: 'Data Gauntlet: AWS Tokyo telemetry showing minor jitter (84ms).' },
+            { level: 'INFO', msg: 'AWS Core: Memory buffer flushed. GC cycle complete.' },
+            { level: 'EXEC', msg: 'Funding Arb: Cross-venue rate imbalance > 0.01%. Executing hedge.' },
+            { level: 'INFO', msg: 'SYSTEM: Non-validator node latency stable at < 100ms.' }
+        ];
+
+        function addLog(forcedLog = null) {
+            const now = new Date();
+            const time = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')}:${now.getSeconds().toString().padStart(2,'0')}.${now.getMilliseconds().toString().padStart(3,'0')}`;
+            
+            const log = forcedLog || logMessages[Math.floor(Math.random() * logMessages.length)];
+            
+            const div = document.createElement('div');
+            div.className = 'log-entry';
+            div.innerHTML = `
+                <span class="log-time">[${time}]</span>
+                <span class="log-level-${log.level.toLowerCase()}">[${log.level}]</span>
+                <span class="log-msg">${log.msg}</span>
+            `;
+            
+            terminal.appendChild(div);
+            
+            if(terminal.children.length > 50) terminal.removeChild(terminal.firstChild);
+            terminal.scrollTop = terminal.scrollHeight;
+
+            if(!forcedLog) {
+                // If gauntlet is failed, occasionally spam error logs
+                const isFailed = document.getElementById('g-result').classList.contains('failed');
+                if (isFailed && Math.random() > 0.7) {
+                    setTimeout(() => addLog({level: 'CRIT', msg: 'EXECUTION BLOCKED BY PRE-TRADE GAUNTLET. DROPPING TICK.'}), 100);
+                } else {
+                    setTimeout(addLog, Math.random() * 1200 + 400);
+                }
+            }
+        }
+
+        // Start logging
+        setTimeout(addLog, 1000);
+        updateGauntlet();
+
+    </script>
+</body>
+</html>
