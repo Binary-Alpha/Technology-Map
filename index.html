@@ -50,6 +50,7 @@
             display: flex; justify-content: space-between; align-items: center;
             padding: 15px 25px; background: var(--bg-surface); border: 1px solid var(--border-light);
             border-radius: 8px; backdrop-filter: blur(10px); margin-bottom: 20px;
+            flex-shrink: 0; /* Prevents header from collapsing */
         }
         
         .logo-area { display: flex; align-items: center; gap: 15px; }
@@ -71,7 +72,8 @@
         .dashboard-grid {
             display: grid;
             grid-template-columns: 1fr 380px;
-            grid-template-rows: auto 1fr;
+            /* Locked minmax prevents the terminal from expanding the grid infinitely */
+            grid-template-rows: auto minmax(0, 1fr); 
             gap: 20px;
             flex: 1;
             min-height: 0;
@@ -81,9 +83,10 @@
             background: var(--bg-panel); border: 1px solid var(--border-light);
             border-radius: 8px; padding: 25px; display: flex; flex-direction: column;
             backdrop-filter: blur(10px);
+            min-height: 0; /* Prevents flex children from blowing out container */
         }
         
-        .panel-header { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 20px; font-weight: 600; display: flex; justify-content: space-between;}
+        .panel-header { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-secondary); border-bottom: 1px solid var(--border-light); padding-bottom: 10px; margin-bottom: 20px; font-weight: 600; display: flex; justify-content: space-between; flex-shrink: 0;}
 
         /* INTERACTIVE ARCHITECTURE DIAGRAM */
         .arch-panel { grid-column: 1 / 2; grid-row: 1 / 2; display: flex; flex-direction: column; justify-content: center;}
@@ -115,11 +118,27 @@
         @keyframes flowData { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
 
         /* Telemetry Panel (Right Side) */
-        .telemetry-panel { grid-column: 2 / 3; grid-row: 1 / 3; display: flex; flex-direction: column; overflow-y: auto;}
+        .telemetry-panel { 
+            grid-column: 2 / 3; 
+            grid-row: 1 / 3; 
+            display: flex; 
+            flex-direction: column; 
+            overflow: hidden; /* Changed from auto to hidden to pin the gauntlet */
+        }
         
-        .detail-view { flex: 1; display: flex; flex-direction: column; opacity: 1; transition: opacity 0.3s; margin-bottom: 20px;}
+        .detail-view { 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            opacity: 1; 
+            transition: opacity 0.3s; 
+            margin-bottom: 20px;
+            overflow-y: auto; /* Only this top half scrolls if needed */
+            min-height: 0;
+            padding-right: 5px;
+        }
         
-        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; flex-shrink: 0;}
         .kpi-box { background: var(--bg-base); border: 1px solid var(--border-light); padding: 15px; border-radius: 6px; }
         .kpi-lbl { font-size: 0.65rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
         .kpi-val { font-family: var(--font-mono); font-size: 1.4rem; font-weight: 700; color: var(--text-primary); }
@@ -128,8 +147,14 @@
         .spec-item { display: flex; align-items: flex-start; gap: 12px; font-size: 0.82rem; line-height: 1.5; color: var(--text-secondary); }
         .spec-item i { color: var(--accent-blue); margin-top: 3px; font-size: 0.8rem;}
 
-        /* Gauntlet Controls */
-        .gauntlet-section { border-top: 1px solid var(--border-light); padding-top: 20px; margin-top: auto;}
+        /* Fixed Gauntlet Controls */
+        .gauntlet-section { 
+            border-top: 1px solid var(--border-light); 
+            padding-top: 20px; 
+            margin-top: auto; 
+            flex-shrink: 0; /* Prevents it from crushing */
+        }
+
         .gauntlet-status { padding: 12px; border-radius: 6px; text-align: center; font-weight: bold; font-size: 0.85rem; margin-bottom: 15px; transition: all 0.3s; color: #fff; background: var(--success); box-shadow: 0 0 15px rgba(16, 185, 129, 0.2); }
         .gauntlet-status.failed { background: var(--danger) !important; box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important; }
         
@@ -140,12 +165,12 @@
         .control-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--accent-blue); cursor: pointer; box-shadow: 0 0 8px var(--accent-blue);}
 
         /* Bottom Terminal Logs */
-        .terminal-panel { grid-column: 1 / 2; grid-row: 2 / 3; display: flex; flex-direction: column; }
+        .terminal-panel { grid-column: 1 / 2; grid-row: 2 / 3; display: flex; flex-direction: column; min-height: 0; }
         
         .terminal-window {
             background: #020305; border: 1px solid var(--border-light); border-radius: 6px;
             flex: 1; padding: 15px; overflow-y: auto; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.6;
-            box-shadow: inset 0 0 30px rgba(0,0,0,0.8);
+            box-shadow: inset 0 0 30px rgba(0,0,0,0.8); min-height: 0;
         }
 
         .log-entry { margin-bottom: 4px; display: flex; gap: 15px;}
@@ -158,6 +183,12 @@
 
         .text-glow { text-shadow: 0 0 10px rgba(255,255,255,0.3); }
         .number-flicker { display: inline-block; min-width: 60px;}
+
+        /* Custom Scrollbar for inner windows */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-blue); }
 
     </style>
 </head>
@@ -230,9 +261,9 @@
                 </div>
 
             <div class="gauntlet-section">
-                <div class="panel-header" style="border: none; margin-bottom: 10px;"><i class="fa-solid fa-shield-halved" style="margin-right: 5px;"></i> Non-Validator Gauntlet</div>
+                <div class="panel-header" style="border: none; margin-bottom: 10px;"><i class="fa-solid fa-shield-halved" style="margin-right: 5px;"></i> Pre-Trade Gauntlet</div>
                 <p style="font-size: 0.75rem; color: var(--text-secondary); margin-top: 0; margin-bottom: 15px; line-height: 1.5;">
-                    Live simulation of pre-trade gating logic. Target routing latency strictly bounded to <strong>&lt;200ms</strong>.
+                    Live simulation of pre-trade gating logic. Target Hyperliquid non-validator node routing latency strictly bounded to <strong>&lt;200ms</strong> to optimize execution edge.
                 </p>
 
                 <div class="gauntlet-status" id="g-result">
@@ -255,7 +286,7 @@
         </div>
 
         <div class="panel terminal-panel">
-            <div class="panel-header">
+            <div class="panel-header" style="flex-shrink: 0;">
                 <span><i class="fa-solid fa-terminal" style="margin-right: 8px;"></i> Live Event Stream</span>
                 <span style="color: var(--success); font-family: var(--font-mono); font-size: 0.75rem;"><i class="fa-solid fa-circle-play"></i> TAILING LOGS</span>
             </div>
